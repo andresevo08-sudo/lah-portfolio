@@ -102,7 +102,27 @@
   .actions .main { background: var(--text); border-color: var(--text); color: var(--ground); font-weight: 600; }
   a { color: inherit; }
 
-  .facts { display: flex; flex-wrap: wrap; gap: 14px 48px; margin: 34px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); }
+  .overview { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 32px 64px; align-items: center; margin-top: 34px; padding-top: 30px; border-top: 1px solid var(--line); }
+  .pie-box { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 40px; align-items: center; }
+  #pie { width: 100%; display: block; }
+  #pie path { fill: var(--c); stroke: var(--ground); stroke-width: 1.6; transition: opacity .15s; }
+  #pie g[data-t] { cursor: pointer; }
+  #pie g:focus { outline: none; }
+  #pie g:focus-visible path { stroke: var(--text); }
+  #pie text { fill: #151816; font-size: 11px; font-weight: 600; text-anchor: middle; pointer-events: none; }
+  #pie text tspan + tspan { font-size: 9.5px; font-weight: 500; }
+  #pie:has(.on) g:not(.on) { opacity: .4; }
+  .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .switch button { padding: 7px 14px; border: 0; background: none; color: var(--quiet); font-size: 15px; }
+  .switch button:hover { color: var(--text); }
+  .switch [aria-pressed=true] { background: var(--raised); color: var(--text); font-weight: 500; }
+  .switch button:focus-visible { outline-offset: -2px; }
+  .pie-key { margin: 16px 0 0; padding: 0; list-style: none; }
+  .pie-key li { display: grid; grid-template-columns: 1fr auto 56px; gap: 12px; padding: 5px 0; }
+  .pie-key li.on { font-weight: 600; }
+  .pie-key li span:first-child::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: var(--c); }
+  .pie-key span + span { text-align: right; }
+  .facts { display: grid; gap: 18px; margin: 0; }
   .facts dt { color: var(--quiet); font-size: 15px; }
   .facts dd { margin: 0; font-size: 18px; font-weight: 500; }
   .facts dd small { font-size: 15px; font-weight: 400; color: var(--quiet); }
@@ -151,11 +171,18 @@
   .fields input, .fields select { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; font: inherit; font-size: 16px; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; }
   .note { color: var(--quiet); font-size: 15px; margin: 16px 0 0; max-width: 70ch; }
 
+  @media (max-width: 1000px) {
+    .overview { grid-template-columns: minmax(0, 1fr); }
+    .facts { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+  }
   @media (max-width: 760px) {
     .page { padding: 18px 16px 48px; }
     .hero { margin: 30px 0 22px; }
     .strip { height: 84px; }
-    .facts { gap: 14px 32px; }
+    .overview, .pie-box { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    #pie { max-width: 300px; margin: 0 auto; }
+    .facts { grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+    .facts dd small { display: block; }
     .tabs { margin-inline: -16px; padding-inline: 16px; }
     .whatif { grid-template-columns: 1fr; gap: 40px; }
     .story { grid-template-columns: 1fr; gap: 2px; }
@@ -206,7 +233,18 @@
     <ul class="sectors" id="sectors"></ul>
   </section>
 
-  <dl class="facts" id="facts"></dl>
+  <section class="overview">
+    <div class="pie-box">
+      <svg id="pie" viewBox="-101 -101 202 202" role="group" aria-label="Pie chart of portfolio value"></svg>
+      <div class="pie-side">
+        <div class="switch" id="pie-by" role="group" aria-label="Group the pie chart by">
+          <button data-by="stock" aria-pressed="true">By stock</button><button data-by="sector" aria-pressed="false">By sector</button>
+        </div>
+        <ul class="pie-key" id="pie-key"></ul>
+      </div>
+    </div>
+    <dl class="facts" id="facts"></dl>
+  </section>
 
   <div class="tabs" role="tablist" aria-label="Portfolio views" id="tabs">
     <button role="tab" id="t-holdings" aria-controls="p-holdings">Holdings</button>
@@ -520,10 +558,37 @@ function renderTools() {
     ['Next earnings', next ? `${next.t} <small>${dayName(next.date)}</small>` : busy('earn') ? wait : '<small>None announced</small>'],
   ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
+  renderPie(rows, total);
   if (tab === 'returns') renderReturns(rows);
   if (tab === 'fundamentals') renderFundamentals(rows);
   if (tab === 'news') renderNews(rows);
   if (tab === 'whatif') renderWhatif(rows, total);
+}
+
+let pieBy = 'stock';
+function renderPie(rows, total) {
+  // Same order and colors as the strip; stocks sharing a sector get lighter shades
+  const groups = {};
+  rows.forEach(r => (groups[r.sector] ??= []).push(r));
+  const order = Object.entries(groups).map(([name, rs]) => ({ name, rs, value: rs.reduce((a, r) => a + r.value, 0) })).sort((a, b) => b.value - a.value);
+  const slices = pieBy === 'sector'
+    ? order.map(s => ({ label: s.name, value: s.value, color: SECTOR_COLORS[s.name] }))
+    : order.flatMap(s => s.rs.map((r, i) => ({ label: r.ticker, t: r.ticker, value: r.value, color: `color-mix(in srgb, ${SECTOR_COLORS[s.name]} ${100 - i * 26}%, white)` })));
+  const share = v => (v / total * 100).toFixed(1) + '%';
+  const xy = (a, r) => `${(Math.sin(a) * r).toFixed(2)} ${(-Math.cos(a) * r).toFixed(2)}`;
+  const held = document.activeElement?.closest?.('#pie g')?.dataset.t;
+  let at = 0;
+  $('pie').innerHTML = slices.map(s => {
+    const from = at, part = s.value / total, to = at += part * 2 * Math.PI, mid = (from + to) / 2;
+    const d = part > .9999 ? 'M0-100A100 100 0 1 1 0 100A100 100 0 1 1 0-100Z' : `M0 0L${xy(from, 100)}A100 100 0 ${part > .5 ? 1 : 0} 1 ${xy(to, 100)}Z`;
+    const r = part > .4 ? 52 : part > .12 ? 64 : 76, x = Math.sin(mid) * r, y = -Math.cos(mid) * r;
+    const words = pieBy === 'sector' ? '' : s.label;
+    const text = part < .055 ? '' : `<text x="${x.toFixed(1)}" y="${(y + (words ? -1 : 4)).toFixed(1)}">${words ? `<tspan>${words}</tspan><tspan x="${x.toFixed(1)}" dy="11">${share(s.value)}</tspan>` : share(s.value)}</text>`;
+    const pick = s.t ? `data-t="${s.t}" tabindex="0" role="button" aria-pressed="${selected === s.t}"` : 'role="img"';
+    return `<g ${pick} class="${s.t && selected === s.t ? 'on' : ''}" aria-label="${s.label}, ${share(s.value)}, ${money(s.value)}" style="--c:${s.color}"><title>${s.label}: ${money(s.value)}, ${share(s.value)}</title><path d="${d}"/>${text}</g>`;
+  }).join('');
+  $('pie-key').innerHTML = slices.map(s => `<li class="${s.t && selected === s.t ? 'on' : ''}" style="--c:${s.color}"><span>${s.label}</span><span class="quiet">${money(s.value, 0)}</span><span>${share(s.value)}</span></li>`).join('');
+  if (held) $('pie').querySelector(`[data-t="${held}"]`)?.focus({ preventScroll: true });
 }
 
 const PERIODS = [['Today', null], ['1 week', '5DayPriceReturnDaily'], ['Month to date', 'monthToDatePriceReturnDaily'], ['3 months', '13WeekPriceReturnDaily'], ['6 months', '26WeekPriceReturnDaily'], ['Year to date', 'yearToDatePriceReturnDaily'], ['1 year', '52WeekPriceReturnDaily']];
@@ -556,7 +621,7 @@ function renderFundamentals(rows) {
 
 function renderNews(rows) {
   const mine = selected ? rows.filter(r => r.ticker === selected) : rows;
-  $('news-scope').textContent = selected ? `Showing ${selected} only. Click its block above again to show everything.` : 'Click a block in the strip above to show one stock';
+  $('news-scope').textContent = selected ? `Showing ${selected} only. Click its block or slice again to show everything.` : 'Click a stock in the strip or pie chart to show only that one';
   const ev = mine.map(r => ({ r, ...fact('earn', r.ticker) })).filter(x => x.date >= isoDay()).sort((a, b) => a.date.localeCompare(b.date));
   $('events').innerHTML = ev.map(x => `<li><b>${tag(x.r)}</b><span>${dayName(x.date)}${x.hour === 'bmo' ? ', before open' : x.hour === 'amc' ? ', after close' : ''}</span>${num(x.eps) != null ? `<span>Expected EPS ${money(x.eps)}</span>` : ''}</li>`).join('') || `<li class="quiet">${busy('earn') ? 'Loading' : 'No dates announced in the next 4 months'}</li>`;
   const seen = new Set();
@@ -626,6 +691,13 @@ $('tabs').addEventListener('keydown', e => {
   e.preventDefault(); openTab(TABS[(TABS.indexOf(tab) + d + TABS.length) % TABS.length], true);
 });
 $('csv').addEventListener('click', downloadCsv);
+$('pie-by').addEventListener('click', e => {
+  const by = e.target.dataset.by; if (!by) return;
+  pieBy = by; $('pie-by').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === by)); renderTools();
+});
+function pickSlice(e) { const t = e.target.closest('g[data-t]')?.dataset.t; if (t) { selected = selected === t ? null : t; render(); } }
+$('pie').addEventListener('click', pickSlice);
+$('pie').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickSlice(e); } });
 $('slides').innerHTML = Object.entries(SECTOR_COLORS).map(([s, c]) => `<label class="slide" style="--c:${c}"><span>${s}</span><input type="range" min="-40" max="40" value="0" data-s="${s}"><output>0%</output></label>`).join('');
 $('w-ticker').innerHTML = TICKERS.map(t => `<option>${t}</option>`).join('');
 $('p-whatif').addEventListener('input', e => { if (e.target.id === 'w-ticker') fillPrice(); renderTools(); });
