@@ -158,17 +158,6 @@
   .story a { text-decoration: none; font-size: 17px; }
   .story a:hover { text-decoration: underline; }
   .story small { display: block; color: var(--quiet); font-size: 14px; }
-  .whatif { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; padding-top: 18px; }
-  .slide { display: grid; grid-template-columns: 150px 1fr 56px; gap: 14px; align-items: center; margin-bottom: 14px; }
-  .slide input { width: 100%; accent-color: var(--c); }
-  .slide output { text-align: right; }
-  .result { margin: 22px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; }
-  .result dt { color: var(--quiet); }
-  .result dd { margin: 0; text-align: right; font-weight: 500; }
-  .result .big { font-size: 24px; }
-  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
-  .fields label { font-size: 15px; color: var(--quiet); }
-  .fields input, .fields select { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; font: inherit; font-size: 16px; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; }
   .note { color: var(--quiet); font-size: 15px; margin: 16px 0 0; max-width: 70ch; }
 
   @media (max-width: 1000px) {
@@ -184,7 +173,6 @@
     .facts { grid-template-columns: 1fr 1fr; gap: 16px 20px; }
     .facts dd small { display: block; }
     .tabs { margin-inline: -16px; padding-inline: 16px; }
-    .whatif { grid-template-columns: 1fr; gap: 40px; }
     .story { grid-template-columns: 1fr; gap: 2px; }
     .sortpick { display: flex; gap: 8px; align-items: center; font-size: 15px; }
     .sortpick select { font: inherit; color: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); }
@@ -251,7 +239,6 @@
     <button role="tab" id="t-returns" aria-controls="p-returns">Returns</button>
     <button role="tab" id="t-fundamentals" aria-controls="p-fundamentals">Fundamentals</button>
     <button role="tab" id="t-news" aria-controls="p-news">News and earnings</button>
-    <button role="tab" id="t-whatif" aria-controls="p-whatif">What-if</button>
   </div>
 
   <section class="panel" role="tabpanel" id="p-holdings" aria-labelledby="t-holdings">
@@ -271,21 +258,6 @@
     <div class="panel-bar"><span id="news-scope"></span></div>
     <h3>Upcoming earnings</h3><ul class="events" id="events"></ul>
     <h3>Latest news</h3><ul class="stories" id="stories"></ul>
-  </section>
-  <section class="panel" role="tabpanel" id="p-whatif" aria-labelledby="t-whatif" hidden>
-    <div class="whatif">
-      <div><h3>If prices move</h3><div id="slides"></div><button class="plain" id="reset">Reset sliders</button><dl class="result" id="shock"></dl></div>
-      <div><h3>If you trade</h3>
-        <div class="fields">
-          <label>Stock<select id="w-ticker"></select></label>
-          <label>Action<select id="w-side"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
-          <label>Shares<input id="w-shares" type="number" min="0" step="1" value="10" inputmode="decimal"></label>
-          <label>Price per share<input id="w-price" type="number" min="0" step="0.01" inputmode="decimal"></label>
-        </div>
-        <dl class="result" id="trade"></dl>
-        <p class="note">This only does the math. It doesn't place a trade or change the saved holdings.</p>
-      </div>
-    </div>
   </section>
 </main>
 
@@ -521,7 +493,7 @@ function loadFacts() {
 // TOOLS
 // ---------------------------------------------------------------------
 let tab = 'holdings';
-const TABS = ['holdings', 'returns', 'fundamentals', 'news', 'whatif'];
+const TABS = ['holdings', 'returns', 'fundamentals', 'news'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const num = v => typeof v === 'number' && isFinite(v) ? v : null;
 const fix = (v, d = 2, after = '') => num(v) == null ? '–' : v.toFixed(d) + after;
@@ -562,7 +534,6 @@ function renderTools() {
   if (tab === 'returns') renderReturns(rows);
   if (tab === 'fundamentals') renderFundamentals(rows);
   if (tab === 'news') renderNews(rows);
-  if (tab === 'whatif') renderWhatif(rows, total);
 }
 
 let pieBy = 'stock';
@@ -629,29 +600,13 @@ function renderNews(rows) {
   $('stories').innerHTML = news.map(n => `<li class="story"><div>${tag(n.r)}</div><div><a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer">${esc(n.h)}</a><small>${esc(n.s)}, ${new Date(n.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</small></div></li>`).join('') || `<li class="quiet">${busy('news') ? 'Loading' : 'No news in the last 7 days'}</li>`;
 }
 
-const line = (k, v, c = '') => `<dt>${k}</dt><dd class="${c}">${v}</dd>`;
-function renderWhatif(rows, total) {
-  const move = {}; document.querySelectorAll('#slides input').forEach(i => { move[i.dataset.s] = +i.value; i.nextElementSibling.textContent = (i.value > 0 ? '+' : '') + String(i.value).replace('-', '−') + '%'; });
-  const after = rows.reduce((a, r) => a + r.value * (1 + (move[r.sector] || 0) / 100), 0), paid = rows.reduce((a, r) => a + r.paid, 0);
-  $('shock').innerHTML = line('Portfolio would be worth', money(after), 'big') + line('Change from now', `${signed(after - total)} (${pct((after / total - 1) * 100)})`, tone(after - total)) + line(`Total ${after < paid ? 'loss' : 'gain'} would be`, `${signed(after - paid)} (${pct((after / paid - 1) * 100)})`, tone(after - paid));
-
-  const r = rows.find(x => x.ticker === $('w-ticker').value), n = +$('w-shares').value, p = +$('w-price').value, sell = $('w-side').value === 'sell';
-  if (!r || !(n > 0) || !(p > 0)) { $('trade').innerHTML = line('Enter shares and a price to see the result', ''); return; }
-  if (sell && n > r.shares) { $('trade').innerHTML = line(`You hold ${r.shares} shares of ${r.ticker}. Enter ${r.shares} or fewer.`, ''); return; }
-  const shares = r.shares + (sell ? -n : n), avg = sell ? r.cost : (r.paid + n * p) / shares, val = shares * r.price, all = total - r.value + val;
-  $('trade').innerHTML = line(sell ? 'You would receive' : 'You would spend', money(n * p), 'big') + (sell ? line('Gain or loss on those shares', signed(n * (p - r.cost)), tone(p - r.cost)) : '')
-    + line('Shares', `${r.shares} to ${shares}`) + (shares ? line('Average paid', sell ? `${money(avg)}, unchanged` : `${money(r.cost)} to ${money(avg)}`) : '') + line('Share of portfolio', `${(r.value / total * 100).toFixed(1)}% to ${(all ? val / all * 100 : 0).toFixed(1)}%`);
-}
-
 function openTab(t, focus) {
   tab = t;
   TABS.forEach(x => { const on = x === t; $('t-' + x).setAttribute('aria-selected', on); $('t-' + x).tabIndex = on ? 0 : -1; $('p-' + x).hidden = !on; });
   if (focus) $('t-' + t).focus();
-  if (t === 'whatif' && !$('w-price').value) fillPrice();
   if (book.priced.length) loadFacts();
   renderTools();
 }
-function fillPrice() { const q = quotes[$('w-ticker').value]; if (q) $('w-price').value = q.price.toFixed(2); }
 
 function downloadCsv() {
   const cell = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
@@ -698,10 +653,6 @@ $('pie-by').addEventListener('click', e => {
 function pickSlice(e) { const t = e.target.closest('g[data-t]')?.dataset.t; if (t) { selected = selected === t ? null : t; render(); } }
 $('pie').addEventListener('click', pickSlice);
 $('pie').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickSlice(e); } });
-$('slides').innerHTML = Object.entries(SECTOR_COLORS).map(([s, c]) => `<label class="slide" style="--c:${c}"><span>${s}</span><input type="range" min="-40" max="40" value="0" data-s="${s}"><output>0%</output></label>`).join('');
-$('w-ticker').innerHTML = TICKERS.map(t => `<option>${t}</option>`).join('');
-$('p-whatif').addEventListener('input', e => { if (e.target.id === 'w-ticker') fillPrice(); renderTools(); });
-$('reset').addEventListener('click', () => { document.querySelectorAll('#slides input').forEach(i => i.value = 0); renderTools(); });
 
 openTab('holdings');
 render();
