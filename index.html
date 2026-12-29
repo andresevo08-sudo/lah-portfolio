@@ -68,7 +68,6 @@
   .sectors li::before, .tick::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: var(--c); }
   .sectors b { font-weight: 500; margin-left: 6px; }
 
-  .holdings-head { display: flex; justify-content: space-between; align-items: baseline; margin: 52px 0 6px; }
   h2 { margin: 0; font-size: 20px; font-weight: 600; }
   .sortpick { display: none; }
   table { width: 100%; border-collapse: collapse; }
@@ -103,25 +102,77 @@
   .actions .main { background: var(--text); border-color: var(--text); color: var(--ground); font-weight: 600; }
   a { color: inherit; }
 
+  .facts { display: flex; flex-wrap: wrap; gap: 14px 48px; margin: 34px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); }
+  .facts dt { color: var(--quiet); font-size: 15px; }
+  .facts dd { margin: 0; font-size: 18px; font-weight: 500; }
+  .facts dd small { font-size: 15px; font-weight: 400; color: var(--quiet); }
+
+  .tabs { display: flex; gap: 28px; margin: 48px 0 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .tabs button { padding: 10px 0 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--quiet); font-size: 18px; white-space: nowrap; }
+  .tabs button:hover { color: var(--text); }
+  .tabs [aria-selected=true] { color: var(--text); font-weight: 600; border-color: var(--text); }
+  .tabs button:focus-visible { outline-offset: -2px; }
+  .panel { padding-top: 14px; }
+  .panel-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; min-height: 40px; margin-bottom: 4px; color: var(--quiet); font-size: 15px; }
+  .plain { padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--text); font-size: 15px; }
+  .plain:hover { background: var(--raised); }
+  .scroll { overflow-x: auto; }
+  .scroll th { padding: 10px 12px; text-align: right; color: var(--quiet); white-space: nowrap; }
+  .scroll th:first-child, .scroll td:first-child { position: sticky; left: 0; z-index: 2; text-align: left; background: var(--ground); padding-left: 0; }
+  .scroll tbody th { font-weight: 600; color: var(--text); box-shadow: none; border-bottom: 1px solid var(--line); }
+  .heat td:not(:first-child) { background: var(--heat); border: 2px solid var(--ground); min-width: 86px; }
+  .heat td:last-child { padding-right: 12px; }
+  .scroll table:not(.heat) th:last-child { padding-right: 0; }
+  .heat tfoot td { font-weight: 600; }
+  .range { display: grid; grid-template-columns: auto 120px auto; gap: 10px; align-items: center; justify-content: end; font-size: 14px; color: var(--quiet); }
+  .range div { position: relative; height: 4px; background: var(--line); }
+  .range i { position: absolute; top: -5px; width: 3px; height: 14px; margin-left: -1px; background: var(--text); }
+  .votes { display: flex; width: 130px; height: 10px; margin: 0 0 4px auto; gap: 1px; }
+  .votes i { background: var(--v); }
+  h3 { margin: 0 0 14px; font-size: 18px; font-weight: 600; }
+  .events { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 0 0 40px; padding: 0; list-style: none; }
+  .events b, .events span { display: block; }
+  .events span { color: var(--quiet); font-size: 15px; }
+  .stories { margin: 0; padding: 0; list-style: none; }
+  .story { display: grid; grid-template-columns: 70px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .story a { text-decoration: none; font-size: 17px; }
+  .story a:hover { text-decoration: underline; }
+  .story small { display: block; color: var(--quiet); font-size: 14px; }
+  .whatif { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; padding-top: 18px; }
+  .slide { display: grid; grid-template-columns: 150px 1fr 56px; gap: 14px; align-items: center; margin-bottom: 14px; }
+  .slide input { width: 100%; accent-color: var(--c); }
+  .slide output { text-align: right; }
+  .result { margin: 22px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; }
+  .result dt { color: var(--quiet); }
+  .result dd { margin: 0; text-align: right; font-weight: 500; }
+  .result .big { font-size: 24px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .fields label { font-size: 15px; color: var(--quiet); }
+  .fields input, .fields select { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; font: inherit; font-size: 16px; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; }
+  .note { color: var(--quiet); font-size: 15px; margin: 16px 0 0; max-width: 70ch; }
+
   @media (max-width: 760px) {
     .page { padding: 18px 16px 48px; }
     .hero { margin: 30px 0 22px; }
     .strip { height: 84px; }
-    .holdings-head { margin-top: 40px; align-items: center; }
+    .facts { gap: 14px 32px; }
+    .tabs { margin-inline: -16px; padding-inline: 16px; }
+    .whatif { grid-template-columns: 1fr; gap: 40px; }
+    .story { grid-template-columns: 1fr; gap: 2px; }
     .sortpick { display: flex; gap: 8px; align-items: center; font-size: 15px; }
     .sortpick select { font: inherit; color: inherit; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); }
-    table, tbody { display: block; }
-    thead { display: none; }
-    tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-    td, td:first-child { display: block; padding: 0; border: 0; }
-    tbody tr.on { background: var(--raised); box-shadow: -8px 0 var(--raised), 8px 0 var(--raised); }
-    tbody tr.on td { background: none; }
-    td[data-k=ticker] { grid-area: 1 / 1; }
-    td[data-k=value] { grid-area: 1 / 2; font-size: 17px; font-weight: 500; }
-    td[data-k=price] { grid-area: 2 / 1; text-align: left; padding-left: 18px; }
-    td[data-k=today] { grid-area: 2 / 2; }
-    td[data-k=shares], td[data-k=cost] { display: none; }
-    td[data-k=pl] { grid-area: 3 / 1 / auto / 3; padding: 10px 0 0 18px; }
+    #holdings, #holdings tbody { display: block; }
+    #holdings thead { display: none; }
+    #holdings tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    #holdings td, #holdings td:first-child { display: block; padding: 0; border: 0; }
+    #holdings tbody tr.on { background: var(--raised); box-shadow: -8px 0 var(--raised), 8px 0 var(--raised); }
+    #holdings tbody tr.on td { background: none; }
+    #holdings td[data-k=ticker] { grid-area: 1 / 1; }
+    #holdings td[data-k=value] { grid-area: 1 / 2; font-size: 17px; font-weight: 500; }
+    #holdings td[data-k=price] { grid-area: 2 / 1; text-align: left; padding-left: 18px; }
+    #holdings td[data-k=today] { grid-area: 2 / 2; }
+    #holdings td[data-k=shares], #holdings td[data-k=cost] { display: none; }
+    #holdings td[data-k=pl] { grid-area: 3 / 1 / auto / 3; padding: 10px 0 0 18px; }
     .pl { grid-template-columns: 1fr auto; }
     .phone { display: inline !important; color: var(--quiet); }
     td.gain small, td.loss small { display: inline; }
@@ -155,12 +206,48 @@
     <ul class="sectors" id="sectors"></ul>
   </section>
 
-  <section>
-    <div class="holdings-head">
-      <h2>Holdings</h2>
-      <label class="sortpick">Sort by <select id="sortpick"></select></label>
+  <dl class="facts" id="facts"></dl>
+
+  <div class="tabs" role="tablist" aria-label="Portfolio views" id="tabs">
+    <button role="tab" id="t-holdings" aria-controls="p-holdings">Holdings</button>
+    <button role="tab" id="t-returns" aria-controls="p-returns">Returns</button>
+    <button role="tab" id="t-fundamentals" aria-controls="p-fundamentals">Fundamentals</button>
+    <button role="tab" id="t-news" aria-controls="p-news">News and earnings</button>
+    <button role="tab" id="t-whatif" aria-controls="p-whatif">What-if</button>
+  </div>
+
+  <section class="panel" role="tabpanel" id="p-holdings" aria-labelledby="t-holdings">
+    <div class="panel-bar"><label class="sortpick">Sort by <select id="sortpick"></select></label><span></span><button class="plain" id="csv">Download CSV</button></div>
+    <table id="holdings"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+  <section class="panel" role="tabpanel" id="p-returns" aria-labelledby="t-returns" hidden>
+    <div class="panel-bar"><span>How each stock's price has moved, whether or not you held it the whole time</span></div>
+    <div class="scroll"><table class="heat" id="returns"></table></div>
+    <p class="note">The portfolio row weights each stock by its value today. It shows how the current mix would have done, not your actual past return.</p>
+  </section>
+  <section class="panel" role="tabpanel" id="p-fundamentals" aria-labelledby="t-fundamentals" hidden>
+    <div class="scroll"><table id="fundamentals"></table></div>
+    <p class="note">Beta compares a stock's swings with the overall market: 1.0 moves with it, lower moves less. A dash means Finnhub has no figure.</p>
+  </section>
+  <section class="panel" role="tabpanel" id="p-news" aria-labelledby="t-news" hidden>
+    <div class="panel-bar"><span id="news-scope"></span></div>
+    <h3>Upcoming earnings</h3><ul class="events" id="events"></ul>
+    <h3>Latest news</h3><ul class="stories" id="stories"></ul>
+  </section>
+  <section class="panel" role="tabpanel" id="p-whatif" aria-labelledby="t-whatif" hidden>
+    <div class="whatif">
+      <div><h3>If prices move</h3><div id="slides"></div><button class="plain" id="reset">Reset sliders</button><dl class="result" id="shock"></dl></div>
+      <div><h3>If you trade</h3>
+        <div class="fields">
+          <label>Stock<select id="w-ticker"></select></label>
+          <label>Action<select id="w-side"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
+          <label>Shares<input id="w-shares" type="number" min="0" step="1" value="10" inputmode="decimal"></label>
+          <label>Price per share<input id="w-price" type="number" min="0" step="0.01" inputmode="decimal"></label>
+        </div>
+        <dl class="result" id="trade"></dl>
+        <p class="note">This only does the math. It doesn't place a trade or change the saved holdings.</p>
+      </div>
     </div>
-    <table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table>
   </section>
 </main>
 
@@ -228,10 +315,13 @@ let quotes = {};               // ticker -> { price, prev, at, stale }
 try { quotes = JSON.parse(store.get('lah_quotes')) || {}; } catch {}
 let failures = 0, timer = null, problem = '';
 
-async function fetchQuote(ticker, key) {
-  const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(ticker)}&token=${encodeURIComponent(key)}`);
+async function api(path, params, key = getKey()) {
+  const r = await fetch(`https://finnhub.io/api/v1/${path}?${new URLSearchParams({ ...params, token: key })}`);
   if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'key' : r.status === 429 ? 'limit' : 'network');
-  const d = await r.json();
+  return r.json();
+}
+async function fetchQuote(ticker, key) {
+  const d = await api('quote', { symbol: ticker }, key);
   if (!d.c) throw new Error('nodata');
   return { price: d.c, prev: d.pc, at: d.t * 1000 };
 }
@@ -242,9 +332,9 @@ async function refresh() {
   problem = '';
   const key = getKey();
   if (!key) problem = 'key';
-  else await Promise.all(POSITIONS.map(async ({ ticker }) => {
+  else await Promise.all([...POSITIONS.map(p => p.ticker), 'SPY'].map(async ticker => {
     try { quotes[ticker] = { ...await fetchQuote(ticker, key), stale: false }; }
-    catch (e) { if (quotes[ticker]) quotes[ticker].stale = true; if (e.message === 'key') problem = 'key'; }
+    catch (e) { if (quotes[ticker]) quotes[ticker].stale = true; if (e.message === 'key' && ticker !== 'SPY') problem = 'key'; }
   }));
   store.set('lah_quotes', JSON.stringify(quotes));
   const bad = POSITIONS.some(p => !quotes[p.ticker] || quotes[p.ticker].stale);
@@ -253,11 +343,13 @@ async function refresh() {
   timer = setTimeout(refresh, wait);
   $('refresh').disabled = false;
   render();
+  if (!problem) loadFacts();
 }
 
 // ---------------------------------------------------------------------
 // RENDER
 // ---------------------------------------------------------------------
+let book = { rows: [], priced: [] };
 const COLUMNS = [['ticker', 'Holding'], ['shares', 'Shares'], ['cost', 'Paid'], ['price', 'Price'], ['today', 'Today'], ['value', 'Value'], ['pl', 'Total gain']];
 let sort = { key: 'value', dir: -1 }, selected = null, shown = {};
 
@@ -274,6 +366,7 @@ function render() {
     return { ...p, cost: p.tradePrice, paid, price: q.price, value, today: (q.price - q.prev) * p.shares, todayPct: (q.price / q.prev - 1) * 100, pl: value - paid, plPct: (value / paid - 1) * 100, stale: q.stale, at: q.at };
   });
   const priced = rows.filter(r => !r.missing);
+  book = { rows: rows.slice(), priced };
   const sum = k => priced.reduce((a, r) => a + r[k], 0);
   const value = sum('value'), paid = sum('paid'), today = sum('today'), pl = value - paid;
   const newest = Math.max(0, ...priced.map(r => r.at));
@@ -327,8 +420,182 @@ function render() {
       <td data-k="pl" class="${tone(r.pl)}"><div class="pl"><div class="bar" style="--zero:${zero}%"><i style="left:${r.pl < 0 ? zero - Math.abs(r.pl) / span * 100 : zero}%;width:${Math.abs(r.pl) / span * 100}%"></i></div><div><span class="phone">Total </span>${signed(r.pl)} <small>${pct(r.plPct)}</small></div></div></td></tr>`;
   }).join('');
   priced.forEach(r => shown[r.ticker] = r.price);
-  document.querySelectorAll('#head th').forEach(th => th.dataset.k === sort.key ? th.setAttribute('aria-sort', sort.dir < 0 ? 'descending' : 'ascending') : th.removeAttribute('aria-sort'));
+  $('head').querySelectorAll('th').forEach(th => th.dataset.k === sort.key ? th.setAttribute('aria-sort', sort.dir < 0 ? 'descending' : 'ascending') : th.removeAttribute('aria-sort'));
   $('sortpick').value = sort.key;
+  renderTools();
+}
+
+// ---------------------------------------------------------------------
+// COMPANY DATA: loaded one request at a time and saved, so it stays well
+// inside Finnhub's free limit of 60 requests a minute
+// ---------------------------------------------------------------------
+const HOUR = 3600000;
+let facts = {}; try { facts = JSON.parse(store.get('lah_facts')) || {}; } catch {}
+const queue = []; let pumping = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fact = (kind, t) => facts[`${kind}:${t}`]?.data;
+const isoDay = (offset = 0) => new Date(Date.now() + offset * 24 * HOUR).toISOString().slice(0, 10);
+
+const LOADERS = {
+  metric: [12, async t => (await api('stock/metric', { symbol: t, metric: 'all' })).metric || {}],
+  earn: [12, async t => {
+    const l = (await api('calendar/earnings', { symbol: t, from: isoDay(), to: isoDay(120) })).earningsCalendar || [];
+    const n = l.filter(x => x.symbol === t).sort((a, b) => a.date.localeCompare(b.date))[0];
+    return n ? { date: n.date, hour: n.hour, eps: n.epsEstimate } : {};
+  }],
+  rec: [24, async t => (await api('stock/recommendation', { symbol: t }))[0] || {}],
+  news: [.5, async t => (await api('company-news', { symbol: t, from: isoDay(-7), to: isoDay() })).slice(0, 5).map(n => ({ h: n.headline, s: n.source, u: n.url, at: n.datetime * 1000 }))],
+};
+function want(kind, tickers) {
+  for (const t of tickers) {
+    const id = `${kind}:${t}`, have = facts[id];
+    if (queue.some(j => j.id === id) || (have && Date.now() - have.at < (have.failed ? .25 : LOADERS[kind][0]) * HOUR)) continue;
+    queue.push({ id, kind, t });
+  }
+  pump();
+}
+async function pump() {
+  if (pumping) return;
+  pumping = true;
+  while (queue.length) {
+    const { id, kind, t } = queue[0];
+    try { facts[id] = { data: await LOADERS[kind][1](t), at: Date.now() }; }
+    catch (e) {
+      if (e.message === 'limit') { await sleep(60000); continue; }
+      facts[id] = { data: facts[id]?.data, at: Date.now(), failed: true };
+    }
+    queue.shift();
+    store.set('lah_facts', JSON.stringify(facts));
+    renderTools();
+    await sleep(400);
+  }
+  pumping = false;
+  renderTools();
+}
+const TICKERS = POSITIONS.map(p => p.ticker);
+function loadFacts() {
+  want('metric', TICKERS); want('earn', TICKERS);
+  if (tab === 'fundamentals') want('rec', TICKERS);
+  if (tab === 'news') want('news', TICKERS);
+}
+
+// ---------------------------------------------------------------------
+// TOOLS
+// ---------------------------------------------------------------------
+let tab = 'holdings';
+const TABS = ['holdings', 'returns', 'fundamentals', 'news', 'whatif'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = v => typeof v === 'number' && isFinite(v) ? v : null;
+const fix = (v, d = 2, after = '') => num(v) == null ? '–' : v.toFixed(d) + after;
+const busy = kind => queue.some(j => j.kind === kind);
+const dayName = iso => new Date(iso + 'T12:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+const tag = r => `<span class="tick" style="--c:${SECTOR_COLORS[r.sector]}">${r.ticker}</span>`;
+function dividend(r) {
+  const m = fact('metric', r.ticker) || {};
+  const per = num(m.dividendIndicatedAnnual) ?? num(m.dividendPerShareAnnual);
+  return per != null ? per : num(m.currentDividendYieldTTM) != null ? m.currentDividendYieldTTM / 100 * r.price : null;
+}
+function weighted(rows, get) {
+  let top = 0, w = 0;
+  for (const r of rows) { const v = num(get(r)); if (v != null) { top += v * r.value; w += r.value; } }
+  return w ? { v: top / w, cover: w / rows.reduce((a, r) => a + r.value, 0) } : null;
+}
+
+function renderTools() {
+  const rows = book.priced.slice().sort((a, b) => b.value - a.value);
+  if (!rows.length) { $('facts').innerHTML = ''; return; }
+  const total = rows.reduce((a, r) => a + r.value, 0), wait = '<small>Loading</small>', none = '<small>Not available</small>';
+
+  // Facts under the strip
+  const spy = quotes.SPY, spyPct = spy ? (spy.price / spy.prev - 1) * 100 : null;
+  const day = rows.reduce((a, r) => a + r.today, 0), dayPct = day / (total - day) * 100;
+  const beta = weighted(rows, r => fact('metric', r.ticker)?.beta);
+  const divs = rows.map(dividend), income = divs.reduce((a, d, i) => a + (d || 0) * rows[i].shares, 0);
+  const next = rows.map(r => ({ t: r.ticker, ...fact('earn', r.ticker) })).filter(x => x.date >= isoDay()).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const gap = dayPct - spyPct;
+  $('facts').innerHTML = [
+    ['Today against the S&amp;P 500', spyPct == null ? none : `<span class="${tone(gap)}">${Math.abs(gap).toFixed(2)} pts ${gap < 0 ? 'behind' : 'ahead'}</span> <small>SPY ${pct(spyPct)}</small>`],
+    ['Portfolio beta', beta ? `${beta.v.toFixed(2)} <small>${beta.cover < .995 ? `covers ${Math.round(beta.cover * 100)}% of value` : ''}</small>` : busy('metric') ? wait : none],
+    ['Dividends a year', divs.some(d => d != null) ? `${money(income, 0)} <small>${(income / total * 100).toFixed(2)}% yield</small>` : busy('metric') ? wait : none],
+    ['Next earnings', next ? `${next.t} <small>${dayName(next.date)}</small>` : busy('earn') ? wait : '<small>None announced</small>'],
+  ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+
+  if (tab === 'returns') renderReturns(rows);
+  if (tab === 'fundamentals') renderFundamentals(rows);
+  if (tab === 'news') renderNews(rows);
+  if (tab === 'whatif') renderWhatif(rows, total);
+}
+
+const PERIODS = [['Today', null], ['1 week', '5DayPriceReturnDaily'], ['Month to date', 'monthToDatePriceReturnDaily'], ['3 months', '13WeekPriceReturnDaily'], ['6 months', '26WeekPriceReturnDaily'], ['Year to date', 'yearToDatePriceReturnDaily'], ['1 year', '52WeekPriceReturnDaily']];
+function heat(v) {
+  if (num(v) == null) return '<td class="quiet">–</td>';
+  const strength = Math.min(Math.sqrt(Math.abs(v) / 60), 1) * 55;
+  return `<td style="--heat:color-mix(in srgb, var(--${v < 0 ? 'loss' : 'gain'}) ${strength.toFixed(0)}%, var(--ground))">${pct(v)}</td>`;
+}
+function renderReturns(rows) {
+  const get = (r, k) => k ? fact('metric', r.ticker)?.[k] : r.todayPct;
+  const foot = PERIODS.map(([, k]) => { const w = weighted(rows, r => get(r, k)); return heat(w && w.cover > .8 ? w.v : null); }).join('');
+  $('returns').innerHTML = `<thead><tr><th scope="col">Holding</th>${PERIODS.map(([l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r => `<tr class="${selected === r.ticker ? 'on' : ''}"><td>${tag(r)}</td>${PERIODS.map(([, k]) => heat(get(r, k))).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><td>Portfolio</td>${foot}</tr></tfoot>`;
+}
+
+function renderFundamentals(rows) {
+  $('fundamentals').innerHTML = `<thead><tr>${['Holding', '52-week range', 'P/E', 'Beta', 'Dividend yield', 'Dividends a year', 'Analyst ratings'].map(l => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${rows.map(r => {
+    const m = fact('metric', r.ticker) || {}, a = fact('rec', r.ticker) || {}, d = dividend(r);
+    const lo = num(m['52WeekLow']), hi = num(m['52WeekHigh']);
+    const at = lo != null && hi > lo ? Math.max(0, Math.min(100, (r.price - lo) / (hi - lo) * 100)) : null;
+    const buy = (a.strongBuy || 0) + (a.buy || 0), hold = a.hold || 0, sell = (a.sell || 0) + (a.strongSell || 0);
+    return `<tr class="${selected === r.ticker ? 'on' : ''}"><td>${tag(r)}</td>
+      <td>${at == null ? '–' : `<div class="range"><span>${money(lo, 0)}</span><div role="img" aria-label="${Math.round(at)}% of the way from low to high"><i style="left:${at}%"></i></div><span>${money(hi, 0)}</span></div>`}</td>
+      <td>${fix(m.peTTM ?? m.peBasicExclExtraTTM, 1)}</td><td>${fix(m.beta)}</td>
+      <td>${d == null ? '–' : fix(d / r.price * 100, 2, '%')}</td><td>${d == null ? '–' : money(d * r.shares, 0)}</td>
+      <td>${buy + hold + sell ? `<div class="votes"><i style="flex:${buy};--v:var(--gain)"></i><i style="flex:${hold};--v:var(--quiet)"></i><i style="flex:${sell};--v:var(--loss)"></i></div><small>${buy} buy, ${hold} hold, ${sell} sell</small>` : busy('rec') ? '<small>Loading</small>' : '–'}</td></tr>`;
+  }).join('')}</tbody>`;
+}
+
+function renderNews(rows) {
+  const mine = selected ? rows.filter(r => r.ticker === selected) : rows;
+  $('news-scope').textContent = selected ? `Showing ${selected} only. Click its block above again to show everything.` : 'Click a block in the strip above to show one stock';
+  const ev = mine.map(r => ({ r, ...fact('earn', r.ticker) })).filter(x => x.date >= isoDay()).sort((a, b) => a.date.localeCompare(b.date));
+  $('events').innerHTML = ev.map(x => `<li><b>${tag(x.r)}</b><span>${dayName(x.date)}${x.hour === 'bmo' ? ', before open' : x.hour === 'amc' ? ', after close' : ''}</span>${num(x.eps) != null ? `<span>Expected EPS ${money(x.eps)}</span>` : ''}</li>`).join('') || `<li class="quiet">${busy('earn') ? 'Loading' : 'No dates announced in the next 4 months'}</li>`;
+  const seen = new Set();
+  const news = mine.flatMap(r => (fact('news', r.ticker) || []).map(n => ({ ...n, r }))).sort((a, b) => b.at - a.at).filter(n => /^https?:\/\//.test(n.u) && !seen.has(n.h) && seen.add(n.h)).slice(0, 20);
+  $('stories').innerHTML = news.map(n => `<li class="story"><div>${tag(n.r)}</div><div><a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer">${esc(n.h)}</a><small>${esc(n.s)}, ${new Date(n.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</small></div></li>`).join('') || `<li class="quiet">${busy('news') ? 'Loading' : 'No news in the last 7 days'}</li>`;
+}
+
+const line = (k, v, c = '') => `<dt>${k}</dt><dd class="${c}">${v}</dd>`;
+function renderWhatif(rows, total) {
+  const move = {}; document.querySelectorAll('#slides input').forEach(i => { move[i.dataset.s] = +i.value; i.nextElementSibling.textContent = (i.value > 0 ? '+' : '') + String(i.value).replace('-', '−') + '%'; });
+  const after = rows.reduce((a, r) => a + r.value * (1 + (move[r.sector] || 0) / 100), 0), paid = rows.reduce((a, r) => a + r.paid, 0);
+  $('shock').innerHTML = line('Portfolio would be worth', money(after), 'big') + line('Change from now', `${signed(after - total)} (${pct((after / total - 1) * 100)})`, tone(after - total)) + line(`Total ${after < paid ? 'loss' : 'gain'} would be`, `${signed(after - paid)} (${pct((after / paid - 1) * 100)})`, tone(after - paid));
+
+  const r = rows.find(x => x.ticker === $('w-ticker').value), n = +$('w-shares').value, p = +$('w-price').value, sell = $('w-side').value === 'sell';
+  if (!r || !(n > 0) || !(p > 0)) { $('trade').innerHTML = line('Enter shares and a price to see the result', ''); return; }
+  if (sell && n > r.shares) { $('trade').innerHTML = line(`You hold ${r.shares} shares of ${r.ticker}. Enter ${r.shares} or fewer.`, ''); return; }
+  const shares = r.shares + (sell ? -n : n), avg = sell ? r.cost : (r.paid + n * p) / shares, val = shares * r.price, all = total - r.value + val;
+  $('trade').innerHTML = line(sell ? 'You would receive' : 'You would spend', money(n * p), 'big') + (sell ? line('Gain or loss on those shares', signed(n * (p - r.cost)), tone(p - r.cost)) : '')
+    + line('Shares', `${r.shares} to ${shares}`) + (shares ? line('Average paid', sell ? `${money(avg)}, unchanged` : `${money(r.cost)} to ${money(avg)}`) : '') + line('Share of portfolio', `${(r.value / total * 100).toFixed(1)}% to ${(all ? val / all * 100 : 0).toFixed(1)}%`);
+}
+
+function openTab(t, focus) {
+  tab = t;
+  TABS.forEach(x => { const on = x === t; $('t-' + x).setAttribute('aria-selected', on); $('t-' + x).tabIndex = on ? 0 : -1; $('p-' + x).hidden = !on; });
+  if (focus) $('t-' + t).focus();
+  if (t === 'whatif' && !$('w-price').value) fillPrice();
+  if (book.priced.length) loadFacts();
+  renderTools();
+}
+function fillPrice() { const q = quotes[$('w-ticker').value]; if (q) $('w-price').value = q.price.toFixed(2); }
+
+function downloadCsv() {
+  const cell = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
+  const lines = [['Ticker', 'Name', 'Sector', 'Shares', 'Paid per share', 'Price', 'Value', 'Cost', 'Today', 'Total gain', 'Total gain %'],
+    ...book.rows.map(r => [r.ticker, r.name, r.sector, r.shares, r.cost, ...(r.missing ? ['', '', r.paid, '', '', ''] : [r.price, r.value.toFixed(2), r.paid.toFixed(2), r.today.toFixed(2), r.pl.toFixed(2), r.plPct.toFixed(2)])])];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
+  a.download = `lah-portfolio-${etDay(Date.now())}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 // ---------------------------------------------------------------------
@@ -353,6 +620,18 @@ $('dialog').addEventListener('close', () => {
 });
 $('key').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('dialog').close('save'); } });
 
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openTab(b.id.slice(2)); });
+$('tabs').addEventListener('keydown', e => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+  e.preventDefault(); openTab(TABS[(TABS.indexOf(tab) + d + TABS.length) % TABS.length], true);
+});
+$('csv').addEventListener('click', downloadCsv);
+$('slides').innerHTML = Object.entries(SECTOR_COLORS).map(([s, c]) => `<label class="slide" style="--c:${c}"><span>${s}</span><input type="range" min="-40" max="40" value="0" data-s="${s}"><output>0%</output></label>`).join('');
+$('w-ticker').innerHTML = TICKERS.map(t => `<option>${t}</option>`).join('');
+$('p-whatif').addEventListener('input', e => { if (e.target.id === 'w-ticker') fillPrice(); renderTools(); });
+$('reset').addEventListener('click', () => { document.querySelectorAll('#slides input').forEach(i => i.value = 0); renderTools(); });
+
+openTab('holdings');
 render();
 refresh();
 </script>
